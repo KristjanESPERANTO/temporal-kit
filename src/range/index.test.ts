@@ -93,6 +93,18 @@ describe("range", () => {
       expect(generator.next().value.toString()).toBe("2025-01-05");
       expect(generator.next().done).toBe(true);
     });
+    it.each([{ days: 0 }, { days: -1 }, { hours: 1 }])(
+      "rejects a step that does not advance a PlainDate: %o",
+      (duration) => {
+        const start = Temporal.PlainDate.from("2025-01-01");
+        const end = Temporal.PlainDate.from("2025-01-03");
+        const generator = stepInterval({ start, end }, duration);
+
+        expect(generator.next().value).toBe(start);
+        expect(() => generator.next()).toThrow(RangeError);
+      },
+    );
+
     it("should iterate over PlainDateTime", () => {
       const start = Temporal.PlainDateTime.from("2025-01-01T10:00:00");
       const end = Temporal.PlainDateTime.from("2025-01-01T12:00:00");

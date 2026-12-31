@@ -46,6 +46,7 @@ export function rangesOverlap<T extends DateLike>(
  * @param interval - The interval to iterate over
  * @param duration - The duration to step by (e.g. { days: 1 })
  * @returns Generator yielding dates
+ * @throws {RangeError} If adding the duration does not advance the current value
  */
 export function* stepInterval<T extends DateLike>(
   interval: Interval<T>,
@@ -56,7 +57,11 @@ export function* stepInterval<T extends DateLike>(
 
   while (!isAfter(current, end)) {
     yield current;
-    current = current.add(duration) as T;
+    const next = current.add(duration) as T;
+    if (!isAfter(next, current)) {
+      throw new RangeError("duration must advance the interval");
+    }
+    current = next;
   }
 }
 

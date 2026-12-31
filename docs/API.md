@@ -1073,6 +1073,8 @@ eachWeekOfInterval({ start, end });
 
 Generator that yields each step in an interval.
 
+After yielding the start, the generator throws a `RangeError` if a step would repeat the current value or move backwards. For example, `{ hours: 1 }` advances a `PlainDateTime` but leaves a `PlainDate` unchanged.
+
 **Parameters:**
 
 - `interval: { start: DateLike, end: DateLike }` - The interval
