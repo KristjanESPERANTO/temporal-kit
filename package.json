@@ -89,26 +89,26 @@
   },
   "homepage": "https://kristjanesperanto.github.io/temporal-kit/",
   "devDependencies": {
-    "@biomejs/biome": "^2.6.7",
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "@commitlint/types": "^21.2.3",
-    "@vitest/coverage-v8": "^5.1.0",
-    "@vitest/ui": "^5.1.0",
-    "commit-and-tag-version": "^13.3.0",
-    "fast-check": "^4.10.2",
-    "lint-staged": "^17.6.0",
+    "@biomejs/biome": "^2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "commit-and-tag-version": "^13.6.3",
+    "fast-check": "^5.0.1",
+    "lint-staged": "^17.7.1",
     "simple-git-hooks": "^2.14.0",
-    "temporal-polyfill": "^1.0.8",
+    "temporal-polyfill": "^1.0.9",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "temporal-spec": "^1.0.1"
   },
   "peerDependencies": {
-    "temporal-polyfill": "^1.0.7"
+    "temporal-polyfill": "^1.0.9"
   },
   "peerDependenciesMeta": {
     "temporal-polyfill": {
