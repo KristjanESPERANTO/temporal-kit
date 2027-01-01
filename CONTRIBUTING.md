@@ -100,7 +100,7 @@ src/
 ├── convert/        # Creation & conversion (now, fromISO, explicit conversions)
 ├── format/         # Intl-based formatting (format, formatTime, formatDateTime, formatRelative)
 ├── math/           # Arithmetic (add, subtract, startOf, endOf)
-├── utils/          # Utilities (pipe, compose)
+├── utils/          # Utilities (pipe)
 ├── index.ts        # Main entry (expects native Temporal)
 └── polyfilled.ts   # Auto-loads polyfill for legacy environments
 ```

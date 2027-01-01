@@ -109,7 +109,7 @@ Use the helpers you need independently: the API is tree-shakable, works directly
 
 **Temporal-native.** Works with `Temporal` types directly. No `Date` quirks, no 1-indexed months, correct timezones by default.
 
-**Functional.** Pure functions, tree-shakable, designed for `pipe` and `compose`. No wrapper classes or hidden state. Example:
+**Functional.** Pure functions, tree-shakable, designed for `pipe`. No wrapper classes or hidden state. Example:
 
 ```typescript
 import { add, startOf, pipe } from "temporal-kit";
@@ -132,7 +132,7 @@ const endOfNextMonth = pipe(
 - **Ranges:** `rangesOverlap`, `eachDayOfInterval`, `eachWeekOfInterval`, `eachMonthOfInterval`, `eachYearOfInterval`, `stepInterval`
 - **Collections:** `sortAsc`, `sortDesc`, `closestTo`
 - **Validation:** `isValidDateString`, `isValidTimeString`, `isValidDateTimeString`, `isValidInstantString`, `isValidZonedString`, `isValidTimezone`, `getTimezoneName`
-- **Functional Utils:** `pipe`, `compose`
+- **Functional Utils:** `pipe`
 
 ## Supply-Chain Trust
 

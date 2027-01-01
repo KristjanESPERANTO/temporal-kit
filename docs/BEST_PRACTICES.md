@@ -198,22 +198,24 @@ dates.forEach((date) => {
 });
 ```
 
-### Use Compose for Repeated Operations
+### Extract Reusable Pipe Helpers for Repeated Operations
 
 Create reusable functions to avoid repeated composition:
 
 ```typescript
-import { compose, startOf, add } from "temporal-kit";
+import { pipe, startOf, add } from "temporal-kit";
 
 // ❌ Bad: repeated composition
 dates.map((d) => add(startOf(d, "month"), { days: 15 }));
 dates.map((d) => add(startOf(d, "month"), { days: 15 }));
 
-// ✅ Good: compose once, reuse
-const midMonth = compose(
-  (d) => add(d, { days: 15 }),
-  (d) => startOf(d, "month"),
-);
+// ✅ Good: define once, reuse
+const midMonth = (d: Temporal.PlainDate) =>
+  pipe(
+    d,
+    (date) => startOf(date, "month"),
+    (date) => add(date, { days: 15 }),
+  );
 
 dates.map(midMonth);
 dates.map(midMonth);

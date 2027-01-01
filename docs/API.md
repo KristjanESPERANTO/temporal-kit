@@ -1383,10 +1383,12 @@ Chain functions from left to right. The result of each function is passed to the
 
 **Parameters:**
 
-- `value: T` - Initial value
-- `...fns: Array<(arg: any) => any>` - Functions to apply in sequence
+- `value: A` - Initial value
+- `...fns` - Up to ten functions; each receives the previous result, so callback parameters are inferred
 
-**Returns:** Result of applying all functions
+**Returns:** The return type of the last function
+
+For longer chains, nest calls: `pipe(pipe(value, ...), ...)`.
 
 **Example:**
 
@@ -1398,32 +1400,6 @@ const result = pipe(
   (d) => startOf(d, "day"),
   (d) => add(d, { hours: 12 }),
 );
-// Result: 2025-11-30T12:00:00
-```
-
----
-
-### `compose(...fns)`
-
-Chain functions from right to left. Creates a reusable composed function.
-
-**Parameters:**
-
-- `...fns: Array<(arg: any) => any>` - Functions to compose (applied right to left)
-
-**Returns:** `(value: T) => any` - Composed function
-
-**Example:**
-
-```typescript
-import { compose, startOf, add } from "temporal-kit";
-
-const addTwelveHoursToStartOfDay = compose(
-  (d) => add(d, { hours: 12 }),
-  (d) => startOf(d, "day"),
-);
-
-const result = addTwelveHoursToStartOfDay(Temporal.PlainDateTime.from("2025-11-30T15:30:00"));
 // Result: 2025-11-30T12:00:00
 ```
 
@@ -1551,18 +1527,20 @@ const languages = ["de-DE", "en-US", "fr-FR"];
 const formatted = languages.map((locale) => formatDateTime(dt, { locale, dateStyle: "long" }));
 ```
 
-### 5. Compose Reusable Functions
+### 5. Build Reusable Transformations with Pipe
 
-Create reusable date transformations with `compose`:
+Wrap `pipe` in a helper function to create reusable date transformations:
 
 ```typescript
-import { compose, startOf, endOf, add } from "temporal-kit";
+import { pipe, startOf, endOf, add } from "temporal-kit";
 
 // Create reusable utilities
-const nextMonthStart = compose(
-  (d) => add(d, { months: 1 }),
-  (d) => startOf(d, "month"),
-);
+const nextMonthStart = (d: Temporal.PlainDate) =>
+  pipe(
+    d,
+    (date) => startOf(date, "month"),
+    (date) => add(date, { months: 1 }),
+  );
 
 const thisMonthEnd = endOf.bind(null, "month");
 

@@ -46,7 +46,7 @@ node examples/03-typescript-usage.js
 - **05-conversions.js** - Creation & conversion (now, fromISO, toZonedDateTime)
 - **06-arithmetic.js** - Date arithmetic (add, subtract)
 - **07-boundaries.js** - Start/end of periods (startOf, endOf)
-- **08-composition.js** - Functional composition patterns (pipe, compose)
+- **08-composition.js** - Functional composition patterns (pipe)
 - **09-formatting.js** - Intl-based formatting with locales
 - **10-parsing.js** - Smart parsing of various date string formats
 - **11-timezones.js** - Timezone conversions, DST handling, offsets

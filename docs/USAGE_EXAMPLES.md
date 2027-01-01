@@ -580,17 +580,19 @@ const result = pipe(
 console.log(result); // "Sunday, November 16, 2025"
 ```
 
-### Using compose()
+### Reusable Helpers with pipe()
 
 ```typescript
-import { compose, startOf, add, format } from "temporal-kit";
+import { pipe, startOf, add, format } from "temporal-kit";
 
-// Create reusable composed function
-const getMidMonthFormatted = compose(
-  (d) => format(d.toPlainDate(), { dateStyle: "long" }),
-  (d) => add(d, { days: 15 }),
-  (d) => startOf(d, "month"),
-);
+// Create a reusable transformation function
+const getMidMonthFormatted = (d: Temporal.ZonedDateTime) =>
+  pipe(
+    d,
+    (date) => startOf(date, "month"),
+    (date) => add(date, { days: 15 }),
+    (date) => format(date.toPlainDate(), { dateStyle: "long" }),
+  );
 
 // Use it multiple times
 const current = getMidMonthFormatted(Temporal.Now.zonedDateTimeISO());
@@ -600,13 +602,15 @@ console.log(current); // "November 16, 2025"
 ### Building Custom Utilities
 
 ```typescript
-import { compose, add, startOf, endOf } from "temporal-kit";
+import { pipe, add, startOf, endOf } from "temporal-kit";
 
 // Create a utility to get next month's date range
-const getNextMonthRange = compose(
-  (date: Temporal.PlainDate) => [startOf(date, "month"), endOf(date, "month")],
-  (date: Temporal.PlainDate) => add(date, { months: 1 }),
-);
+const getNextMonthRange = (date: Temporal.PlainDate) =>
+  pipe(
+    date,
+    (d) => add(d, { months: 1 }),
+    (d) => [startOf(d, "month"), endOf(d, "month")] as const,
+  );
 
 const today = Temporal.PlainDate.from("2025-11-30");
 const [start, end] = getNextMonthRange(today);
@@ -941,24 +945,30 @@ function safeDateAdd(date: unknown, days: number) {
 ### Composition Tip: Build Reusable Functions
 
 ```typescript
-import { compose, startOf, add } from "temporal-kit";
+import { pipe, startOf, add } from "temporal-kit";
 
 // Create library of date utilities
 const dateUtils = {
-  nextMonthStart: compose(
-    (d) => startOf(d, "month"),
-    (d) => add(d, { months: 1 }),
-  ),
+  nextMonthStart: (d: Temporal.PlainDate) =>
+    pipe(
+      d,
+      (date) => add(date, { months: 1 }),
+      (date) => startOf(date, "month"),
+    ),
 
-  lastMonthStart: compose(
-    (d) => startOf(d, "month"),
-    (d) => add(d, { months: -1 }),
-  ),
+  lastMonthStart: (d: Temporal.PlainDate) =>
+    pipe(
+      d,
+      (date) => add(date, { months: -1 }),
+      (date) => startOf(date, "month"),
+    ),
 
-  nextWeekStart: compose(
-    (d) => startOf(d, "week"),
-    (d) => add(d, { weeks: 1 }),
-  ),
+  nextWeekStart: (d: Temporal.PlainDate) =>
+    pipe(
+      d,
+      (date) => add(date, { weeks: 1 }),
+      (date) => startOf(date, "week"),
+    ),
 };
 
 // Use anywhere

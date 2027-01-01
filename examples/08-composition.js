@@ -1,12 +1,11 @@
 /**
  * temporal-kit - Functional Composition Examples
  *
- * Demonstrates pipe() and compose() utilities for chaining operations.
+ * Demonstrates the pipe() utility for chaining operations.
  */
 
 import {
   add,
-  compose,
   endOf,
   isBefore,
   pipe,
@@ -56,47 +55,54 @@ console.log(`  From: ${today}`);
 console.log(`  To:   ${nextWeekEnd}`);
 console.log();
 
-console.log("=== Functional Composition with compose() ===\n");
+console.log("=== Reusable Helpers with pipe() ===\n");
 
-// Compose: right-to-left execution
-// Creates a reusable function
-const noonOnStartOfDay = compose(
-  (d) => add(d, { hours: 12 }),
-  (d) => startOf(d, "day"),
-);
+// Wrap pipe() in a regular function to create reusable transformations
+const noonOnStartOfDay = (d) =>
+  pipe(
+    d,
+    (x) => startOf(x, "day"),
+    (x) => add(x, { hours: 12 }),
+  );
 
-console.log("Compose: add 12 hours to start of day");
-const composedResult1 = noonOnStartOfDay(date);
+console.log("Helper: add 12 hours to start of day");
+const helperResult1 = noonOnStartOfDay(date);
 console.log(`  Input:  ${date}`);
-console.log(`  Output: ${composedResult1}`);
+console.log(`  Output: ${helperResult1}`);
 console.log();
 
-// More complex composed function
-const endOfNextMonth = compose(
-  (d) => endOf(d, "month"),
-  (d) => add(d, { months: 1 }),
-  (d) => startOf(d, "month"),
-);
+// More complex reusable function
+const endOfNextMonth = (d) =>
+  pipe(
+    d,
+    (x) => startOf(x, "month"),
+    (x) => add(x, { months: 1 }),
+    (x) => endOf(x, "month"),
+  );
 
-console.log("Compose: end of next month");
-const composedResult2 = endOfNextMonth(date);
+console.log("Helper: end of next month");
+const helperResult2 = endOfNextMonth(date);
 console.log(`  Input:  ${date}`);
-console.log(`  Output: ${composedResult2}`);
+console.log(`  Output: ${helperResult2}`);
 console.log();
 
 console.log("=== Practical Examples ===\n");
 
 // Business hours calculation
 console.log("--- Business Hours Calculation ---");
-const businessDayStart = compose(
-  (d) => add(d, { hours: 9 }), // 9 AM
-  (d) => startOf(d, "day"),
-);
+const businessDayStart = (d) =>
+  pipe(
+    d,
+    (x) => startOf(x, "day"),
+    (x) => add(x, { hours: 9 }), // 9 AM
+  );
 
-const businessDayEnd = compose(
-  (d) => add(d, { hours: 17 }), // 5 PM
-  (d) => startOf(d, "day"),
-);
+const businessDayEnd = (d) =>
+  pipe(
+    d,
+    (x) => startOf(x, "day"),
+    (x) => add(x, { hours: 17 }), // 5 PM
+  );
 
 const someDate = Temporal.PlainDateTime.from("2025-12-15T14:30:00");
 console.log(`Date: ${someDate}`);
@@ -171,43 +177,20 @@ console.log();
 
 // Reusable transformation
 console.log("--- Reusable Date Transformations ---");
-const toQuarterEnd = compose(
-  (d) => endOf(d, "month"),
-  (d) => {
-    const month = d.month;
-    const quarterEndMonth = Math.ceil(month / 3) * 3;
-    return d.with({ month: quarterEndMonth });
-  },
-);
+const toQuarterEnd = (d) =>
+  pipe(
+    d,
+    (x) => {
+      const month = x.month;
+      const quarterEndMonth = Math.ceil(month / 3) * 3;
+      return x.with({ month: quarterEndMonth });
+    },
+    (x) => endOf(x, "month"),
+  );
 
 const q4Date = Temporal.PlainDate.from("2025-11-15");
 console.log(`Input (Q4):  ${q4Date}`);
 console.log(`Quarter end: ${toQuarterEnd(q4Date)}`);
 console.log();
-
-console.log("=== Comparison: pipe vs compose ===\n");
-
-const testDate = Temporal.PlainDateTime.from("2025-11-30T15:45:00");
-
-// pipe: read operations in order (left-to-right)
-const pipeResult = pipe(
-  testDate,
-  (d) => startOf(d, "day"),
-  (d) => add(d, { hours: 12 }),
-  (d) => add(d, { minutes: 30 }),
-);
-
-// compose: operations applied in reverse (right-to-left)
-const composeFunc = compose(
-  (d) => add(d, { minutes: 30 }),
-  (d) => add(d, { hours: 12 }),
-  (d) => startOf(d, "day"),
-);
-const composeResult = composeFunc(testDate);
-
-console.log(`Input:          ${testDate}`);
-console.log(`pipe result:    ${pipeResult}`);
-console.log(`compose result: ${composeResult}`);
-console.log(`(Both produce the same result)`);
 
 console.log("\n✅ All composition utilities working!");
