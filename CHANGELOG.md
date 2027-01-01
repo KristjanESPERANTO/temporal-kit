@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.0](https://github.com/KristjanESPERANTO/temporal-kit/compare/v0.4.1...v0.5.0) (2027-01-01)
+
+### ⚠ BREAKING CHANGES
+
+* **utils:** remove compose and type pipe with overloads
+
+### Bug Fixes
+
+* **docs:** resolve descending CSS specificity ([7460b93](https://github.com/KristjanESPERANTO/temporal-kit/commit/7460b93257292612055ded2b359b53703377a777))
+* **range:** reject interval steps that do not advance ([16b5260](https://github.com/KristjanESPERANTO/temporal-kit/commit/16b5260670f40be052c4815e8c9dde87fdfa265e))
+
+### Chores
+
+* update dependencies ([88e6290](https://github.com/KristjanESPERANTO/temporal-kit/commit/88e62901a464c3b12343b7486c0a0d2af54cf6c1))
+
+### Documentation
+
+* fix broken examples and data-first wording ([5b59b6e](https://github.com/KristjanESPERANTO/temporal-kit/commit/5b59b6eb079c1a3d7d4313449b917d3f8af53856))
+* use npm ci for project setup ([0f26200](https://github.com/KristjanESPERANTO/temporal-kit/commit/0f26200c3ce2544bd7d54e2c94e0346cc4c3b292))
+
+### Code Refactoring
+
+* **utils:** remove compose and type pipe with overloads ([df8967b](https://github.com/KristjanESPERANTO/temporal-kit/commit/df8967b1ab44cfabbddaee7ba9e17ec8f2ab1e89))
+
 ## [0.4.1](https://github.com/KristjanESPERANTO/temporal-kit/compare/v0.4.0...v0.4.1) (2026-11-15)
 
 ### Bug Fixes
