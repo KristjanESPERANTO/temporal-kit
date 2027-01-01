@@ -31,8 +31,12 @@ Run the full validation pipeline before submitting a PR:
 node --run test
 ```
 
-This runs both typechecks, linting, tests with coverage, and the build. To run
-only the tests once, use `node --run test:run`.
+This runs both typechecks, linting, the documentation check, tests with
+coverage, and the build. To run only the tests once, use `node --run test:run`.
+
+`node --run check:docs` verifies that every exported function is listed in
+`docs/API.md` and that the TypeScript snippets in the docs compile. It does not
+verify output comments.
 
 ## Testing
 

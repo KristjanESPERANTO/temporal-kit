@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: node --run lint
 
+      - name: Check documentation
+        run: node --run check:docs
+
       - name: Test with coverage
         run: node --run test:coverage
 
