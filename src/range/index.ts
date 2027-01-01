@@ -94,7 +94,7 @@ export function eachWeekOfInterval<T extends DateLike>(interval: Interval<T>): T
 }
 
 /**
- * Returns an array of month starts within the specified interval.
+ * Returns dates one month apart within the interval, beginning at its start.
  *
  * @param interval - The interval
  * @returns Array of dates separated by 1 month
@@ -112,7 +112,7 @@ export function eachMonthOfInterval<T extends DateLike>(interval: Interval<T>): 
 }
 
 /**
- * Returns an array of year starts within the specified interval.
+ * Returns dates one year apart within the interval, beginning at its start.
  *
  * @param interval - The interval
  * @returns Array of dates separated by 1 year

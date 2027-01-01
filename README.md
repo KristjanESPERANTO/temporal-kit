@@ -26,8 +26,10 @@ npm install temporal-polyfill
 ```typescript
 // Node.js 26+ or modern browsers — native Temporal, no polyfill needed:
 import { isPlainDate, add, startOf } from "temporal-kit";
+```
 
-// Node.js 24 or older — install temporal-polyfill first:
+```typescript
+// Node.js 24 — install temporal-polyfill first:
 import { isPlainDate } from "temporal-kit/polyfilled";
 ```
 
@@ -39,8 +41,8 @@ For environments that don't use bundlers (e.g., MagicMirror modules):
 <script src="node_modules/temporal-kit/dist/temporal-kit.browser.polyfilled.global.js"></script>
 <script>
   const today = TemporalKit.today();
-  const formatted = TemporalKit.formatPlainDate(today, 'en-US');
-  console.log(formatted); // "January 9, 2026"
+  const formatted = TemporalKit.format(today, { locale: 'en-US', dateStyle: 'long' });
+  console.log(formatted); // e.g. "January 9, 2026"
 </script>
 ```
 
@@ -94,6 +96,8 @@ const monday = addBusinessDays(today, 1); // Skips weekend
 Temporal provides precise date and time primitives. Temporal Kit brings common application workflows together as small, typed functions that compose naturally:
 
 ```typescript
+import { add, pipe, startOf } from "temporal-kit";
+
 pipe(
   date,
   (d) => startOf(d, "month"),
@@ -105,7 +109,7 @@ Use the helpers you need independently: the API is tree-shakable, works directly
 
 ## Design Principles
 
-**Narrow scope, high quality.** ~30 helpers for the common case. Tested against DST, leap years, timezone edge cases. For specialized needs (RRULE, recurrence), see [rrule-temporal](https://github.com/ggaabe/rrule-temporal).
+**Narrow scope, high quality.** Small helpers for the common case. Tested against DST, leap years, timezone edge cases. For specialized needs (RRULE, recurrence), see [rrule-temporal](https://github.com/ggaabe/rrule-temporal).
 
 **Temporal-native.** Works with `Temporal` types directly. No `Date` quirks, no 1-indexed months, correct timezones by default.
 
@@ -115,7 +119,7 @@ Use the helpers you need independently: the API is tree-shakable, works directly
 import { add, endOf, pipe } from "temporal-kit";
 
 const endOfNextMonth = pipe(
-  today,
+  date,
   (d) => add(d, { months: 1 }),
   (d) => endOf(d, "month"),
 );

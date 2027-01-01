@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Temporal Kit - Modern Functional Utilities for Temporal API</title>
-    <meta name="description" content="A modern, functional utility library for the Temporal API. Lightweight (~11KB), tree-shakable, and TypeScript-first. Experiment with Temporal today.">
+    <meta name="description" content="A modern, functional utility library for the Temporal API. Lightweight (~13KB minified), tree-shakable, and TypeScript-first. Experiment with Temporal today.">
     <meta name="keywords" content="temporal, temporal-api, javascript, typescript, date-time, functional, tree-shakable, temporal-polyfill">
     <meta name="author" content="KristjanESPERANTO">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%233182ce' stroke='%23fff' stroke-width='3'/><line x1='50' y1='50' x2='50' y2='25' stroke='%23fff' stroke-width='4' stroke-linecap='round'/><line x1='50' y1='50' x2='70' y2='50' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><circle cx='50' cy='50' r='4' fill='%23fff'/></svg>">
@@ -343,47 +343,6 @@
             color: var(--text-secondary);
         }
 
-        .api-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-
-        .api-category h4 {
-            color: var(--text-primary);
-            font-size: 1rem;
-            margin-bottom: 1rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .api-category ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .api-category li {
-            color: var(--text-secondary);
-            font-size: 0.9375rem;
-            display: flex;
-            align-items: baseline;
-            gap: 0.5rem;
-        }
-
-        .api-category code {
-            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
-            color: var(--accent-primary);
-            background: var(--bg-tertiary);
-            padding: 0.1rem 0.3rem;
-            border-radius: 0.25rem;
-            font-size: 0.85em;
-        }
-
         .install-box {
             background: var(--code-bg);
             color: var(--code-text);
@@ -654,7 +613,7 @@
 
         <div class="main-content">
             <h2>Ready for the future of JavaScript dates</h2>
-            <p>A lightweight, tree-shakable library for JavaScript's <strong>Temporal API</strong>. Functional design, full TypeScript support, and zero dependencies.</p>
+            <p>A lightweight, tree-shakable library for JavaScript's <strong>Temporal API</strong>. Functional design, full TypeScript support, and no runtime dependencies on native Temporal.</p>
 
             <div class="install-box">
                 <button type="button" class="copy-btn" onclick="copyInstall()">Copy</button>
@@ -689,93 +648,8 @@
             </div>
 
             <div style="margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border-color);">
-                <h3 style="margin-bottom: 0.5rem;">API Overview</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 2rem;">A quick look at the available utilities.</p>
-
-                <div class="api-grid">
-                    <div class="api-category">
-                        <h4>🔄 Conversion</h4>
-                        <ul>
-                            <li><code>now</code> ZonedDateTime (system TZ)</li>
-                            <li><code>today</code> PlainDate (optional TZ)</li>
-                            <li><code>nowZoned</code> ZonedDateTime (explicit TZ)</li>
-                            <li><code>fromISO</code> parse ISO string</li>
-                            <li><code>toPlainDate</code> <code>toPlainDateTime</code> <code>toZonedDateTime</code></li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>🔍 Comparison</h4>
-                        <ul>
-                            <li><code>isBefore</code> <code>isAfter</code> <code>isSame</code></li>
-                            <li><code>isBetween</code> <code>clamp</code> range checks</li>
-                            <li><code>min</code> <code>max</code> extremes</li>
-                            <li><code>isSameDay</code> <code>isSameWeek</code> <code>isSameMonth</code></li>
-                            <li><code>compare</code> raw comparison (-1/0/1)</li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>🧮 Arithmetic</h4>
-                        <ul>
-                            <li><code>add</code> <code>subtract</code> durations</li>
-                            <li><code>startOf</code> <code>endOf</code> period boundaries</li>
-                            <li><code>floor</code> <code>ceil</code> <code>round</code> rounding</li>
-                            <li><code>nextDay</code> <code>addBusinessDays</code></li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>📆 Ranges</h4>
-                        <ul>
-                            <li><code>rangesOverlap</code> interval check</li>
-                            <li><code>stepInterval</code> generic iterator</li>
-                            <li><code>eachDayOfInterval</code> daily steps</li>
-                            <li><code>eachWeekOfInterval</code> weekly steps</li>
-                            <li><code>eachMonthOfInterval</code> monthly steps</li>
-                            <li><code>eachYearOfInterval</code> yearly steps</li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>🌐 Formatting</h4>
-                        <ul>
-                            <li><code>format</code> localized date string</li>
-                            <li><code>formatTime</code> <code>formatDateTime</code></li>
-                            <li><code>formatRelative</code> "2 days ago"</li>
-                            <li><code>formatCalendar</code> context-aware label</li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>✅ Validation</h4>
-                        <ul>
-                            <li><code>isValidDateString</code> <code>isValidTimeString</code></li>
-                            <li><code>isValidDateTimeString</code></li>
-                            <li><code>isValidInstantString</code></li>
-                            <li><code>isValidZonedString</code></li>
-                            <li><code>isValidTimezone</code> <code>getTimezoneName</code></li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>📦 Collections</h4>
-                        <ul>
-                            <li><code>sortAsc</code> <code>sortDesc</code> sort dates</li>
-                            <li><code>closestTo</code> find nearest</li>
-                        </ul>
-                    </div>
-
-                    <div class="api-category">
-                        <h4>🛡️ Guards & Functional</h4>
-                        <ul>
-                            <li><code>isPlainDate</code> <code>isInstant</code> <code>isDuration</code></li>
-                            <li><code>isZonedDateTime</code> <code>isDateLike</code></li>
-                            <li><code>isWeekend</code></li>
-                            <li><code>pipe</code></li>
-                        </ul>
-                    </div>
-                </div>
+                <h3 style="margin-bottom: 0.5rem;">API</h3>
+                <p style="color: var(--text-secondary);">Helpers for conversion, comparison, arithmetic, ranges, formatting, parsing, validation and more. See the <a href="https://github.com/KristjanESPERANTO/temporal-kit/blob/main/docs/API.md">complete API reference</a>.</p>
             </div>
         </div>
 
@@ -880,7 +754,7 @@
             browserCheck.className = 'browser-check unsupported';
             browserCheck.innerHTML = '⚠️ Your browser doesn\'t support Temporal yet. Loading polyfill...';
             // Import polyfill
-            await import('https://cdn.jsdelivr.net/npm/temporal-polyfill@1.0.1/global.min.js');
+            await import('https://cdn.jsdelivr.net/npm/temporal-polyfill@1.0.9/global.min.js');
         }
 
         // Import temporal-kit

@@ -32,8 +32,11 @@ import { isPlainDate, add, format } from "temporal-kit";
 
 // Or import everything
 import * as tk from "temporal-kit";
+```
 
-// For Node.js 24 or older; install temporal-polyfill first:
+On Node.js 24, install `temporal-polyfill` and import from the polyfilled entry instead:
+
+```typescript
 import { isPlainDate, add } from "temporal-kit/polyfilled";
 ```
 
@@ -52,8 +55,8 @@ For projects that don't use bundlers (e.g., MagicMirror modules, legacy setups):
   // All functions are available on the global TemporalKit object
   const today = TemporalKit.today();
   const tomorrow = TemporalKit.add(today, { days: 1 });
-  const formatted = TemporalKit.formatPlainDate(tomorrow, 'de-DE');
-  console.log(formatted); // "10. Januar 2026"
+  const formatted = TemporalKit.format(tomorrow, { locale: 'de-DE', dateStyle: 'long' });
+  console.log(formatted); // e.g. "10. Januar 2026"
 </script>
 ```
 
@@ -153,7 +156,7 @@ function parseUserDateInput(input: string): Temporal.PlainDate | null {
   try {
     return parseDate(input);
   } catch (error) {
-    console.error("Invalid date format:", error.message);
+    console.error("Invalid date format:", error);
     return null;
   }
 }
@@ -243,40 +246,38 @@ processFormData({
 ### Validation
 
 ```typescript
-import { parseDate } from "temporal-kit";
+import { parseDate, parseTime } from "temporal-kit";
 
 // Invalid dates are automatically rejected
 try {
   parseDate("2025-13-01"); // Month 13 doesn't exist
 } catch (error) {
-  console.error("Invalid date:", error.message);
+  console.error("Invalid date:", error);
 }
 
 try {
   parseDate("2025-02-29"); // 2025 is not a leap year
 } catch (error) {
-  console.error("Invalid date:", error.message);
+  console.error("Invalid date:", error);
 }
 
 try {
   parseDate("31.04.2025"); // April only has 30 days
 } catch (error) {
-  console.error("Invalid date:", error.message);
+  console.error("Invalid date:", error);
 }
 
 // Invalid times are also rejected
-import { parseTime } from "temporal-kit";
-
 try {
   parseTime("25:00"); // Hour 25 doesn't exist
 } catch (error) {
-  console.error("Invalid time:", error.message);
+  console.error("Invalid time:", error);
 }
 
 try {
   parseTime("15:70"); // Minute 70 doesn't exist
 } catch (error) {
-  console.error("Invalid time:", error.message);
+  console.error("Invalid time:", error);
 }
 ```
 
@@ -287,7 +288,14 @@ try {
 ### Creating and Converting Dates
 
 ```typescript
-import { now, fromISO, toPlainDate, toZonedDateTime } from "temporal-kit";
+import {
+  now,
+  fromISO,
+  isPlainDate,
+  isZonedDateTime,
+  toPlainDate,
+  toZonedDateTime,
+} from "temporal-kit";
 
 // Get current date/time
 const current = now();
@@ -298,9 +306,13 @@ const date = fromISO("2025-11-30");
 const datetime = fromISO("2025-11-30T15:30:00");
 const zoned = fromISO("2025-11-30T15:30:00+01:00[Europe/Berlin]");
 
-// Convert between types
-const plainDate = toPlainDate(zoned); // Just the date part
-const zonedDate = toZonedDateTime(date, "America/New_York"); // Add timezone
+// fromISO returns a union of types, so narrow it before converting
+if (isZonedDateTime(zoned)) {
+  toPlainDate(zoned); // Just the date part
+}
+if (isPlainDate(date)) {
+  toZonedDateTime(date, "America/New_York"); // Add timezone
+}
 ```
 
 ### Date Comparison
@@ -326,23 +338,15 @@ max(dates); // 2025-12-01
 ### Date Ranges
 
 ```typescript
-import { isBefore, isAfter, startOf, endOf } from "temporal-kit";
-
-// Check if date is in range
-function isInRange(
-  date: Temporal.PlainDate,
-  start: Temporal.PlainDate,
-  end: Temporal.PlainDate,
-): boolean {
-  return !isBefore(date, start) && !isAfter(date, end);
-}
+import { isBetween, startOf, endOf } from "temporal-kit";
 
 // Get month boundaries
 const someDate = Temporal.PlainDate.from("2025-11-15");
 const monthStart = startOf(someDate, "month"); // 2025-11-01
 const monthEnd = endOf(someDate, "month"); // 2025-11-30
 
-isInRange(someDate, monthStart, monthEnd); // true
+// Check if date is in range (boundaries included)
+isBetween(someDate, monthStart, monthEnd); // true
 ```
 
 ---
@@ -386,7 +390,7 @@ startOf(dt, "year"); // 2025-01-01T00:00:00
 
 // End of periods
 endOf(dt, "day"); // 2025-11-30T23:59:59.999999999
-endOf(dt, "week"); // 2025-12-07T23:59:59.999999999 (Sunday)
+endOf(dt, "week"); // 2025-11-30T23:59:59.999999999 (Sunday)
 endOf(dt, "month"); // 2025-11-30T23:59:59.999999999
 endOf(dt, "year"); // 2025-12-31T23:59:59.999999999
 ```
@@ -577,7 +581,7 @@ const result = pipe(
   (d) => format(d, { dateStyle: "full" }),
 );
 
-console.log(result); // "Sunday, November 16, 2025"
+console.log(result); // e.g. "Sunday, November 16, 2025"
 ```
 
 ### Reusable Helpers with pipe()
@@ -596,7 +600,7 @@ const getMidMonthFormatted = (d: Temporal.ZonedDateTime) =>
 
 // Use it multiple times
 const current = getMidMonthFormatted(Temporal.Now.zonedDateTimeISO());
-console.log(current); // "November 16, 2025"
+console.log(current); // e.g. "November 16, 2025"
 ```
 
 ### Building Custom Utilities
@@ -726,40 +730,17 @@ tasks.forEach((task) => {
 });
 ```
 
-### Business Hours Calculator
+### Business Days
 
 ```typescript
-import { add, startOf } from "temporal-kit";
+import { addBusinessDays, isWeekend } from "temporal-kit";
 
-function addBusinessDays(date: Temporal.PlainDate, days: number): Temporal.PlainDate {
-  let result = date;
-  let remaining = days;
-
-  while (remaining > 0) {
-    result = add(result, { days: 1 });
-    const dayOfWeek = result.dayOfWeek;
-
-    // Skip weekends (6 = Saturday, 7 = Sunday)
-    if (dayOfWeek !== 6 && dayOfWeek !== 7) {
-      remaining--;
-    }
-  }
-
-  return result;
-}
-
-function isBusinessDay(date: Temporal.PlainDate): boolean {
-  const dayOfWeek = date.dayOfWeek;
-  return dayOfWeek !== 6 && dayOfWeek !== 7;
-}
-
-// Usage
 const friday = Temporal.PlainDate.from("2025-11-28");
 const deliveryDate = addBusinessDays(friday, 3);
 console.log(deliveryDate.toString()); // "2025-12-03" (Wednesday, skips weekend)
 
-console.log(isBusinessDay(friday)); // true
-console.log(isBusinessDay(Temporal.PlainDate.from("2025-11-29"))); // false (Saturday)
+console.log(isWeekend(friday)); // false
+console.log(isWeekend(Temporal.PlainDate.from("2025-11-29"))); // true (Saturday)
 ```
 
 ### Subscription Management
@@ -906,11 +887,11 @@ const instant = Temporal.Instant.from(jsDate.toISOString());
 ### Performance Tip: Cache Formatters
 
 ```typescript
-import { format } from "temporal-kit";
-
-// For many dates with same format, create formatter once
+// For many dates with same format, create formatter once.
+// A date-only string is parsed as UTC, so format in UTC to keep the day.
 const formatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
+  timeZone: "UTC",
 });
 
 const dates = [

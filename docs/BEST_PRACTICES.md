@@ -122,17 +122,17 @@ Be aware of Daylight Saving Time transitions:
 ```typescript
 import { add } from "temporal-kit";
 
-// Spring forward example
-const beforeDST = Temporal.ZonedDateTime.from("2025-03-30T02:30:00+01:00[Europe/Berlin]");
+// Spring forward example: clocks jump from 02:00 to 03:00 on March 30
+const beforeDST = Temporal.ZonedDateTime.from("2025-03-29T12:00:00+01:00[Europe/Berlin]");
 
 // Adding 1 day during DST transition
 const afterDST = add(beforeDST, { days: 1 });
-// Result: 2025-03-31T02:30:00+02:00[Europe/Berlin]
+// Result: 2025-03-30T12:00:00+02:00[Europe/Berlin]
 // Clock time preserved, but offset changed
 
 // Adding 24 hours gives different result
 const after24h = add(beforeDST, { hours: 24 });
-// Result: 2025-03-31T03:30:00+02:00[Europe/Berlin]
+// Result: 2025-03-30T13:00:00+02:00[Europe/Berlin]
 // Exact duration, clock time shifted
 ```
 
@@ -185,13 +185,16 @@ const results = plainDates.map(someOperation);
 Intl.DateTimeFormat is expensive to create. Cache when formatting many dates:
 
 ```typescript
+import { format } from "temporal-kit";
+
 // ❌ Bad: creates new formatter for each date
 dates.forEach((date) => {
   console.log(format(date, { locale: "de-DE", dateStyle: "long" }));
 });
 
 // ✅ Good: create formatter once
-const formatter = new Intl.DateTimeFormat("de-DE", { dateStyle: "long" });
+// A date-only string is parsed as UTC, so format in UTC to keep the day
+const formatter = new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "UTC" });
 dates.forEach((date) => {
   const jsDate = new Date(date.toString());
   console.log(formatter.format(jsDate));
@@ -244,6 +247,7 @@ const inRange = dates.filter((d) => !isBefore(d, earliest) && isBefore(d, latest
 Design functions to accept locale parameters:
 
 ```typescript
+import type { DateLike } from "temporal-kit";
 import { format } from "temporal-kit";
 
 function formatForUser(date: DateLike, userLocale: string | string[]) {
@@ -265,9 +269,9 @@ formatForUser(date, ["fr-CA", "fr-FR"]); // Try fr-CA, fallback to fr-FR
 Relative formatting is more user-friendly for recent dates:
 
 ```typescript
-import { formatRelative, format, isBefore } from "temporal-kit";
+import { formatRelative, format } from "temporal-kit";
 
-function smartFormat(date: DateLike, locale?: string) {
+function smartFormat(date: Temporal.PlainDate, locale = "en-US") {
   const now = Temporal.Now.plainDateISO();
   const daysDiff = Math.abs(date.since(now).days);
 
@@ -284,7 +288,7 @@ const yesterday = Temporal.Now.plainDateISO().subtract({ days: 1 });
 const lastMonth = Temporal.Now.plainDateISO().subtract({ months: 1 });
 
 smartFormat(yesterday); // "yesterday"
-smartFormat(lastMonth); // "Oct 30, 2025"
+smartFormat(lastMonth); // absolute date, e.g. "Oct 30, 2025"
 ```
 
 ### Respect Calendar Systems
@@ -321,20 +325,20 @@ format(date, {
 Check inputs before processing:
 
 ```typescript
-import { isPlainDate, add } from "temporal-kit";
+import { isPlainDate, addBusinessDays } from "temporal-kit";
 
-function addBusinessDays(date: unknown, days: number): Temporal.PlainDate {
+function estimateDelivery(orderDate: unknown, businessDays: number): Temporal.PlainDate {
   // Validate types
-  if (!isPlainDate(date)) {
+  if (!isPlainDate(orderDate)) {
     throw new TypeError("Expected PlainDate");
   }
 
-  if (!Number.isInteger(days) || days < 0) {
-    throw new RangeError("Days must be a positive integer");
+  if (businessDays < 0) {
+    throw new RangeError("Business days must not be negative");
   }
 
   // Now safe to proceed
-  return add(date, { days });
+  return addBusinessDays(orderDate, businessDays);
 }
 ```
 
@@ -343,18 +347,15 @@ function addBusinessDays(date: unknown, days: number): Temporal.PlainDate {
 ISO string parsing can fail:
 
 ```typescript
-import { fromISO } from "temporal-kit";
+import { fromISO, isInstant, toPlainDate } from "temporal-kit";
 
 function parseUserDate(input: string): Temporal.PlainDate | null {
   try {
     const temporal = fromISO(input);
-    // fromISO returns various types, convert to PlainDate
-    if ("toPlainDate" in temporal) {
-      return temporal.toPlainDate();
-    }
-    return temporal as Temporal.PlainDate;
+    // An Instant has no calendar date without a timezone
+    return isInstant(temporal) ? null : toPlainDate(temporal);
   } catch (error) {
-    console.error("Invalid date format:", input);
+    console.error("Invalid date format:", input, error);
     return null;
   }
 }
@@ -365,6 +366,7 @@ function parseUserDate(input: string): Temporal.PlainDate | null {
 Make errors actionable:
 
 ```typescript
+import type { DateLike } from "temporal-kit";
 import { toZonedDateTime } from "temporal-kit";
 
 function convertToUserTimezone(
@@ -392,48 +394,32 @@ function convertToUserTimezone(
 Skip weekends when adding days:
 
 ```typescript
-import { add, pipe } from "temporal-kit";
-
-function addBusinessDays(date: Temporal.PlainDate, days: number): Temporal.PlainDate {
-  let result = date;
-  let remaining = days;
-
-  while (remaining > 0) {
-    result = add(result, { days: 1 });
-    const dayOfWeek = result.dayOfWeek;
-
-    // Skip weekends (6 = Saturday, 7 = Sunday)
-    if (dayOfWeek !== 6 && dayOfWeek !== 7) {
-      remaining--;
-    }
-  }
-
-  return result;
-}
+import { addBusinessDays } from "temporal-kit";
 
 const friday = Temporal.PlainDate.from("2025-11-28");
-addBusinessDays(friday, 3); // Skips weekend, returns Tuesday
+addBusinessDays(friday, 3); // 2025-12-03 (Wednesday)
 ```
+
+Public holidays are not considered.
 
 ### Age Calculation
 
 Calculate precise age from birthdate:
 
 ```typescript
-import { toPlainDate, isBefore } from "temporal-kit";
+import type { DateLike } from "temporal-kit";
+import { toPlainDate } from "temporal-kit";
 
 function calculateAge(birthDate: DateLike, referenceDate?: DateLike): number {
   const birth = toPlainDate(birthDate);
   const ref = referenceDate ? toPlainDate(referenceDate) : Temporal.Now.plainDateISO();
 
-  const { years, months, days } = birth.until(ref, { largestUnit: "year" });
-
   // Return full years
-  return years;
+  return birth.until(ref, { largestUnit: "year" }).years;
 }
 
 const birthDate = Temporal.PlainDate.from("1990-06-15");
-calculateAge(birthDate); // e.g., 35 (as of 2025-11-30)
+calculateAge(birthDate, Temporal.PlainDate.from("2025-11-30")); // 35
 ```
 
 ### Date Range Generation
@@ -441,26 +427,11 @@ calculateAge(birthDate); // e.g., 35 (as of 2025-11-30)
 Generate array of dates:
 
 ```typescript
-import { add } from "temporal-kit";
-
-function generateDateRange(
-  start: Temporal.PlainDate,
-  end: Temporal.PlainDate,
-): Temporal.PlainDate[] {
-  const dates: Temporal.PlainDate[] = [];
-  let current = start;
-
-  while (Temporal.PlainDate.compare(current, end) <= 0) {
-    dates.push(current);
-    current = add(current, { days: 1 });
-  }
-
-  return dates;
-}
+import { eachDayOfInterval } from "temporal-kit";
 
 const start = Temporal.PlainDate.from("2025-11-28");
 const end = Temporal.PlainDate.from("2025-12-02");
-const range = generateDateRange(start, end);
+const range = eachDayOfInterval({ start, end });
 // [2025-11-28, 2025-11-29, 2025-11-30, 2025-12-01, 2025-12-02]
 ```
 
@@ -469,7 +440,7 @@ const range = generateDateRange(start, end);
 Get fiscal quarters:
 
 ```typescript
-import { startOf, endOf } from "temporal-kit";
+import { endOf } from "temporal-kit";
 
 function getQuarter(date: Temporal.PlainDate): number {
   return Math.ceil(date.month / 3);
@@ -515,7 +486,7 @@ function formatDuration(duration: Temporal.Duration): string {
 
 const start = Temporal.PlainDate.from("2025-01-01");
 const end = Temporal.PlainDate.from("2025-11-30");
-const duration = start.until(end);
+const duration = start.until(end, { largestUnit: "month" });
 
 formatDuration(duration); // "10mo 29d"
 ```
@@ -559,33 +530,27 @@ import { add } from "temporal-kit";
 
 describe("DST transitions", () => {
   it("handles spring forward", () => {
-    const beforeDST = Temporal.ZonedDateTime.from("2025-03-30T02:30:00+01:00[Europe/Berlin]");
+    const beforeDST = Temporal.ZonedDateTime.from("2025-03-29T12:00:00+01:00[Europe/Berlin]");
 
     const afterDay = add(beforeDST, { days: 1 });
-    expect(afterDay.hour).toBe(2); // Clock time preserved
+    expect(afterDay.hour).toBe(12); // Clock time preserved
     expect(afterDay.offset).toBe("+02:00"); // Offset changed
 
     const after24h = add(beforeDST, { hours: 24 });
-    expect(after24h.hour).toBe(3); // Clock time shifted
+    expect(after24h.hour).toBe(13); // Clock time shifted
   });
 });
 ```
 
-### Mock Intl for Consistent Output
+### Pass the Locale Explicitly
 
-Lock locale in tests:
+Without a locale, output depends on the machine running the test:
 
 ```typescript
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect } from "vitest";
 import { format } from "temporal-kit";
 
-describe("format with locked locale", () => {
-  const originalLocale = Intl.DateTimeFormat().resolvedOptions().locale;
-
-  beforeAll(() => {
-    // Tests should explicitly pass locale
-  });
-
+describe("format with explicit locale", () => {
   it("formats with explicit locale", () => {
     const date = Temporal.PlainDate.from("2025-11-30");
 
@@ -656,9 +621,9 @@ console.log(berlin.toString()); // ...+01:00[Europe/Berlin]
 console.log(ny.toString()); // ...-05:00[America/New_York]
 ```
 
-### startOf Week Depends on Locale
+### startOf Week Always Starts on Monday
 
-Week start day varies by locale (Monday vs Sunday):
+`startOf(date, "week")` does not follow the locale; with the ISO 8601 calendar the week starts on Monday:
 
 ```typescript
 import { startOf } from "temporal-kit";

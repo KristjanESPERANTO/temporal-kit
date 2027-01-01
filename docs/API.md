@@ -10,6 +10,7 @@ Complete reference for all functions in temporal-kit.
 - [Parsing Functions](#parsing-functions)
 - [Formatting Functions](#formatting-functions)
 - [Math Functions](#math-functions)
+- [Business Day Functions](#business-day-functions)
 - [Range Functions](#range-functions)
 - [Collection Functions](#collection-functions)
 - [Validation Functions](#validation-functions)
@@ -170,6 +171,67 @@ import { isTimeLike } from "temporal-kit";
 isTimeLike(Temporal.PlainTime.from("15:30:00")); // true
 isTimeLike(Temporal.PlainDateTime.from("2025-11-30T15:30:00")); // true
 isTimeLike(Temporal.PlainDate.from("2025-11-30")); // false
+```
+
+---
+
+### `isDuration(value)`
+
+Check if a value is a `Temporal.Duration`.
+
+**Parameters:**
+
+- `value: unknown` - Value to check
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isDuration } from "temporal-kit";
+
+isDuration(Temporal.Duration.from({ days: 1 })); // true
+isDuration({ days: 1 }); // false
+```
+
+---
+
+### `isPlainYearMonth(value)`
+
+Check if a value is a `Temporal.PlainYearMonth`.
+
+**Parameters:**
+
+- `value: unknown` - Value to check
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isPlainYearMonth } from "temporal-kit";
+
+isPlainYearMonth(Temporal.PlainYearMonth.from("2025-11")); // true
+```
+
+---
+
+### `isPlainMonthDay(value)`
+
+Check if a value is a `Temporal.PlainMonthDay`.
+
+**Parameters:**
+
+- `value: unknown` - Value to check
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isPlainMonthDay } from "temporal-kit";
+
+isPlainMonthDay(Temporal.PlainMonthDay.from("11-30")); // true
 ```
 
 ---
@@ -339,6 +401,79 @@ isSameDay(date1, date2); // true
 
 ---
 
+### `compare(a, b)`
+
+Compare two dates of the same Temporal type, for example as a sort callback.
+
+**Parameters:**
+
+- `a: DateLike` - First date
+- `b: DateLike` - Second date
+
+**Returns:** `number` - `-1` if `a` is earlier, `0` if equal, `1` if `a` is later
+
+**Throws:** `TypeError` if the Temporal types differ (for example `PlainDate` and `ZonedDateTime`). Comparison functions built on `compare` behave the same way.
+
+**Example:**
+
+```typescript
+import { compare } from "temporal-kit";
+
+const date1 = Temporal.PlainDate.from("2025-11-29");
+const date2 = Temporal.PlainDate.from("2025-11-30");
+compare(date1, date2); // -1
+```
+
+---
+
+### `isBetween(date, start, end)`
+
+Check if a date lies within a range. Both boundaries are included.
+
+**Parameters:**
+
+- `date: DateLike` - Date to check
+- `start: DateLike` - Start of the range
+- `end: DateLike` - End of the range
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isBetween } from "temporal-kit";
+
+const start = Temporal.PlainDate.from("2025-01-01");
+const end = Temporal.PlainDate.from("2025-01-31");
+isBetween(Temporal.PlainDate.from("2025-01-31"), start, end); // true
+```
+
+---
+
+### `clamp(date, minDate, maxDate)`
+
+Limit a date to a range.
+
+**Parameters:**
+
+- `date: DateLike` - Date to limit
+- `minDate: DateLike` - Earliest allowed date
+- `maxDate: DateLike` - Latest allowed date
+
+**Returns:** `DateLike` - `minDate`, `maxDate`, or `date` itself
+
+**Example:**
+
+```typescript
+import { clamp } from "temporal-kit";
+
+const min = Temporal.PlainDate.from("2025-01-01");
+const max = Temporal.PlainDate.from("2025-01-31");
+clamp(Temporal.PlainDate.from("2025-02-15"), min, max); // 2025-01-31
+```
+
+---
+
 ### `min(dates)`
 
 Find the earliest date in an array.
@@ -410,6 +545,47 @@ import { now } from "temporal-kit";
 
 const current = now();
 console.log(current.toString()); // e.g., "2025-11-30T15:30:00+01:00[Europe/Berlin]"
+```
+
+---
+
+### `today(timeZone?)`
+
+Get the current date, optionally in a specific timezone.
+
+**Parameters:**
+
+- `timeZone?: string` - IANA timezone (default: system timezone)
+
+**Returns:** `Temporal.PlainDate`
+
+**Example:**
+
+```typescript
+import { today } from "temporal-kit";
+
+today(); // current date in the system timezone
+today("Asia/Tokyo"); // current date in Tokyo
+```
+
+---
+
+### `nowZoned(timeZone)`
+
+Get the current date/time in a specific timezone.
+
+**Parameters:**
+
+- `timeZone: string` - IANA timezone
+
+**Returns:** `Temporal.ZonedDateTime`
+
+**Example:**
+
+```typescript
+import { nowZoned } from "temporal-kit";
+
+nowZoned("America/New_York");
 ```
 
 ---
@@ -602,8 +778,8 @@ parseDate("30-11-2025"); // 2025-11-30
 parseDate("2025/11/30"); // 2025-11-30
 
 // Invalid dates are rejected
-parseDate("2025-13-01"); // RangeError: Invalid month
-parseDate("2025-02-29"); // RangeError: Invalid day for non-leap year
+parseDate("2025-13-01"); // throws RangeError
+parseDate("2025-02-29"); // throws RangeError (not a leap year)
 ```
 
 ---
@@ -640,8 +816,8 @@ parseTime("12:00 PM"); // 12:00:00 (noon)
 parseTime("15:30:45.123"); // 15:30:45.123
 
 // Invalid times are rejected
-parseTime("25:00"); // RangeError: Invalid hour
-parseTime("15:70"); // RangeError: Invalid minute
+parseTime("25:00"); // throws RangeError
+parseTime("15:70"); // throws RangeError
 ```
 
 ---
@@ -677,13 +853,15 @@ parseDateTime("2025-11-30 3:30 PM"); // 2025-11-30T15:30:00
 parseDateTime("30.11.2025 9:00 AM"); // 2025-11-30T09:00:00
 
 // Date-only or time-only strings throw
-parseDateTime("2025-11-30"); // RangeError: Not a datetime
-parseDateTime("15:30:00"); // RangeError: Not a datetime
+parseDateTime("2025-11-30"); // throws RangeError
+parseDateTime("15:30:00"); // throws RangeError
 ```
 
 **Practical Use Cases:**
 
 ```typescript
+import { parse, parseDate, parseTime } from "temporal-kit";
+
 // User input parsing
 function parseUserDateInput(input: string) {
   try {
@@ -846,6 +1024,44 @@ formatRelative(today.subtract({ days: 1 }), today, { locale: "de-DE" }); // "ges
 
 ---
 
+### `formatCalendar(date, base?, options?)`
+
+Format a date with a calendar-style label, based on the difference in calendar days to `base`.
+
+**Parameters:**
+
+- `date: DateLike` - Date to format
+- `base?: DateLike` - Reference date (default: now)
+- `options?: CalendarFormatOptions` - Locale and custom labels
+
+**CalendarFormatOptions:** `locale`, plus one optional resolver per case. A resolver is a string or a `(date, base) => string` function.
+
+| Option     | Days from `base` | Default (en-US) |
+| ---------- | ---------------- | --------------- |
+| `sameDay`  | 0                | "Today"         |
+| `nextDay`  | +1               | "Tomorrow"      |
+| `lastDay`  | -1               | "Yesterday"     |
+| `nextWeek` | +2 to +6         | weekday name    |
+| `lastWeek` | -2 to -6         | weekday name    |
+| `sameElse` | all others       | medium date     |
+
+**Returns:** `string`
+
+**Example:**
+
+```typescript
+import { formatCalendar } from "temporal-kit";
+
+const base = Temporal.PlainDate.from("2025-11-30");
+
+formatCalendar(base.add({ days: 1 }), base); // "Tomorrow"
+formatCalendar(base.add({ days: 5 }), base); // "Friday"
+formatCalendar(base.add({ days: 15 }), base); // "Dec 15, 2025"
+formatCalendar(base, base, { sameDay: "Heute" }); // "Heute"
+```
+
+---
+
 ## Math Functions
 
 Functions for date/time arithmetic and boundary operations.
@@ -870,6 +1086,8 @@ Numeric inputs must be finite and are truncated toward zero. The default
   which can differ from the calendar year. Other calendars throw a `RangeError`.
 
 ```typescript
+import { withDayOfWeek, withDayOfYear, withWeekOfYear } from "temporal-kit";
+
 withDayOfYear(Temporal.PlainDate.from("2024-02-27"), 60); // 2024-02-29
 withDayOfWeek(Temporal.PlainDate.from("2024-02-27"), 4); // 2024-02-29
 withWeekOfYear(Temporal.PlainDate.from("2021-01-01"), 1); // 2020-01-03
@@ -977,12 +1195,109 @@ import { endOf } from "temporal-kit";
 const dt = Temporal.PlainDateTime.from("2025-11-30T15:30:45");
 
 endOf(dt, "day"); // 2025-11-30T23:59:59.999999999
-endOf(dt, "week"); // 2025-12-07T23:59:59.999999999 (Sunday)
+endOf(dt, "week"); // 2025-11-30T23:59:59.999999999 (Sunday)
 endOf(dt, "month"); // 2025-11-30T23:59:59.999999999
 endOf(dt, "year"); // 2025-12-31T23:59:59.999999999
 
 const date = Temporal.PlainDate.from("2025-11-15");
 endOf(date, "month"); // 2025-11-30
+```
+
+---
+
+### `nextDay(date, dayOfWeek)`
+
+Get the next occurrence of a weekday after `date`. If `date` already is that weekday, the result is one week later.
+
+**Parameters:**
+
+- `date: DateLike` - Starting date
+- `dayOfWeek: number` - 1 (Monday) to 7 (Sunday)
+
+**Returns:** Same type as input
+
+**Throws:** `RangeError` if `dayOfWeek` is outside 1 to 7
+
+**Example:**
+
+```typescript
+import { nextDay } from "temporal-kit";
+
+const sunday = Temporal.PlainDate.from("2025-11-30");
+nextDay(sunday, 5); // 2025-12-05
+nextDay(sunday, 7); // 2025-12-07
+```
+
+---
+
+### `previousDay(date, dayOfWeek)`
+
+Get the previous occurrence of a weekday before `date`. If `date` already is that weekday, the result is one week earlier.
+
+**Parameters:**
+
+- `date: DateLike` - Starting date
+- `dayOfWeek: number` - 1 (Monday) to 7 (Sunday)
+
+**Returns:** Same type as input
+
+**Throws:** `RangeError` if `dayOfWeek` is outside 1 to 7
+
+**Example:**
+
+```typescript
+import { previousDay } from "temporal-kit";
+
+previousDay(Temporal.PlainDate.from("2025-11-30"), 5); // 2025-11-28
+```
+
+---
+
+## Business Day Functions
+
+Business days are Monday to Friday. Public holidays are not considered.
+
+### `isWeekend(date)`
+
+Check if a date is a Saturday or Sunday.
+
+**Parameters:**
+
+- `date: Temporal.PlainDate` - Date to check
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isWeekend } from "temporal-kit";
+
+isWeekend(Temporal.PlainDate.from("2025-11-29")); // true
+```
+
+---
+
+### `addBusinessDays(date, days)`
+
+Add business days to a date, skipping weekends.
+
+**Parameters:**
+
+- `date: Temporal.PlainDate` - Starting date
+- `days: number` - Number of business days, negative to go back
+
+**Returns:** `Temporal.PlainDate`
+
+**Throws:** `RangeError` if `days` is not a safe integer
+
+**Example:**
+
+```typescript
+import { addBusinessDays } from "temporal-kit";
+
+const friday = Temporal.PlainDate.from("2025-11-28");
+addBusinessDays(friday, 1); // 2025-12-01
+addBusinessDays(friday, -5); // 2025-11-21
 ```
 
 ---
@@ -1065,6 +1380,56 @@ const end = Temporal.PlainDate.from("2025-01-15");
 
 eachWeekOfInterval({ start, end });
 // [2025-01-01, 2025-01-08, 2025-01-15]
+```
+
+---
+
+### `eachMonthOfInterval(interval)`
+
+Returns dates one month apart, beginning at `start`. They are not moved to the first of the month.
+
+Each step is added to the previous result, so a day that does not exist in a shorter month stays reduced: starting on January 31 yields January 31, February 28, March 28.
+
+**Parameters:**
+
+- `interval: { start: DateLike, end: DateLike }` - The interval
+
+**Returns:** `DateLike[]` - Array of dates
+
+**Example:**
+
+```typescript
+import { eachMonthOfInterval } from "temporal-kit";
+
+const start = Temporal.PlainDate.from("2025-01-15");
+const end = Temporal.PlainDate.from("2025-03-15");
+
+eachMonthOfInterval({ start, end });
+// [2025-01-15, 2025-02-15, 2025-03-15]
+```
+
+---
+
+### `eachYearOfInterval(interval)`
+
+Returns dates one year apart, beginning at `start`. As with months, a start on February 29 continues on February 28.
+
+**Parameters:**
+
+- `interval: { start: DateLike, end: DateLike }` - The interval
+
+**Returns:** `DateLike[]` - Array of dates
+
+**Example:**
+
+```typescript
+import { eachYearOfInterval } from "temporal-kit";
+
+const start = Temporal.PlainDate.from("2023-06-01");
+const end = Temporal.PlainDate.from("2025-06-01");
+
+eachYearOfInterval({ start, end });
+// [2023-06-01, 2024-06-01, 2025-06-01]
 ```
 
 ---
@@ -1241,6 +1606,48 @@ isValidDateTimeString("invalid"); // false
 
 ---
 
+### `isValidInstantString(instantString)`
+
+Checks if a string is a valid instant, meaning a date-time with `Z` or a UTC offset.
+
+**Parameters:**
+
+- `instantString: string` - The string to validate
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isValidInstantString } from "temporal-kit";
+
+isValidInstantString("2025-12-31T15:30:00Z"); // true
+isValidInstantString("2025-12-31"); // false
+```
+
+---
+
+### `isValidZonedString(zonedString)`
+
+Checks if a string is a valid zoned date-time with a bracketed timezone identifier.
+
+**Parameters:**
+
+- `zonedString: string` - The string to validate
+
+**Returns:** `boolean`
+
+**Example:**
+
+```typescript
+import { isValidZonedString } from "temporal-kit";
+
+isValidZonedString("2025-12-31T15:30:00+01:00[Europe/Berlin]"); // true
+isValidZonedString("2025-12-31T15:30:00Z"); // false
+```
+
+---
+
 ## Rounding Functions
 
 Functional wrappers for rounding Temporal objects.
@@ -1354,11 +1761,11 @@ isValidTimezone("Invalid/Timezone"); // false
 
 ### `getTimezoneName(timezone)`
 
-Gets the canonical timezone ID from a string or TimeZone object.
+Gets the canonical timezone ID from a string, or reads it from an object.
 
 **Parameters:**
 
-- `timezone: string | TimeZone | ZonedDateTime` - The timezone string or object
+- `timezone: string | { id: string } | Temporal.ZonedDateTime` - The timezone string or object
 
 **Returns:** `string` - The canonical timezone ID
 
@@ -1389,6 +1796,8 @@ Chain functions from left to right. The result of each function is passed to the
 **Returns:** The return type of the last function
 
 For longer chains, nest calls: `pipe(pipe(value, ...), ...)`.
+
+`compose` was removed in 0.5.0. For a reusable transformation, wrap `pipe` in a function and list the steps in execution order: `(d: Temporal.PlainDate) => pipe(d, first, second)`.
 
 **Example:**
 
@@ -1467,117 +1876,4 @@ interface FormatOptions {
 
 ## Best Practices
 
-### 1. Use Type Guards for Runtime Safety
-
-When working with unknown values, use type guards to ensure type safety:
-
-```typescript
-import { isPlainDate, add } from "temporal-kit";
-
-function processDate(value: unknown) {
-  if (isPlainDate(value)) {
-    // TypeScript knows value is PlainDate here
-    return add(value, { days: 1 });
-  }
-  throw new TypeError("Expected PlainDate");
-}
-```
-
-### 2. Prefer Explicit Conversions
-
-Be explicit about timezone when converting:
-
-```typescript
-import { toZonedDateTime } from "temporal-kit";
-
-const date = Temporal.PlainDate.from("2025-11-30");
-// Good: explicit timezone
-const zdt = toZonedDateTime(date, "Europe/Berlin");
-
-// Bad: would throw error
-// const zdt = toZonedDateTime(date);
-```
-
-### 3. Use Pipe for Readable Transformations
-
-Chain operations with `pipe` for better readability:
-
-```typescript
-import { pipe, startOf, add, format } from "temporal-kit";
-
-const formatted = pipe(
-  Temporal.Now.zonedDateTimeISO(),
-  (d) => startOf(d, "week"),
-  (d) => add(d, { days: 3 }),
-  (d) => format(d.toPlainDate(), { dateStyle: "full" }),
-);
-```
-
-### 4. Leverage Intl for Localization
-
-Use format functions with locales for internationalization:
-
-```typescript
-import { formatDateTime } from "temporal-kit";
-
-const dt = Temporal.PlainDateTime.from("2025-11-30T15:30:00");
-
-// Show in user's preferred languages
-const languages = ["de-DE", "en-US", "fr-FR"];
-const formatted = languages.map((locale) => formatDateTime(dt, { locale, dateStyle: "long" }));
-```
-
-### 5. Build Reusable Transformations with Pipe
-
-Wrap `pipe` in a helper function to create reusable date transformations:
-
-```typescript
-import { pipe, startOf, endOf, add } from "temporal-kit";
-
-// Create reusable utilities
-const nextMonthStart = (d: Temporal.PlainDate) =>
-  pipe(
-    d,
-    (date) => startOf(date, "month"),
-    (date) => add(date, { months: 1 }),
-  );
-
-const thisMonthEnd = (d: Temporal.PlainDate) => endOf(d, "month");
-
-// Use them
-const date = Temporal.PlainDate.from("2025-11-15");
-nextMonthStart(date); // 2025-12-01
-```
-
-### 6. Handle Edge Cases
-
-Be aware of calendar edge cases:
-
-```typescript
-import { add } from "temporal-kit";
-
-// Adding months respects calendar rules
-const date = Temporal.PlainDate.from("2025-01-31");
-add(date, { months: 1 }); // 2025-02-28 (not March 3rd)
-
-// Adding days is always exact
-add(date, { days: 31 }); // 2025-03-03
-```
-
-### 7. Use startOf/endOf for Range Queries
-
-Get date ranges easily:
-
-```typescript
-import { startOf, endOf } from "temporal-kit";
-
-const date = Temporal.PlainDate.from("2025-11-15");
-
-// Get current week range
-const weekStart = startOf(date, "week"); // Monday
-const weekEnd = endOf(date, "week"); // Sunday
-
-// Get month range
-const monthStart = startOf(date, "month"); // 2025-11-01
-const monthEnd = endOf(date, "month"); // 2025-11-30
-```
+See the [Best Practices Guide](./BEST_PRACTICES.md).
