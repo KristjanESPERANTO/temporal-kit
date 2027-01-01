@@ -112,7 +112,7 @@ Use the helpers you need independently: the API is tree-shakable, works directly
 **Functional.** Pure functions, tree-shakable, designed for `pipe`. No wrapper classes or hidden state. Example:
 
 ```typescript
-import { add, startOf, pipe } from "temporal-kit";
+import { add, endOf, pipe } from "temporal-kit";
 
 const endOfNextMonth = pipe(
   today,

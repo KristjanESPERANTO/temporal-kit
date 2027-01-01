@@ -1542,7 +1542,7 @@ const nextMonthStart = (d: Temporal.PlainDate) =>
     (date) => add(date, { months: 1 }),
   );
 
-const thisMonthEnd = endOf.bind(null, "month");
+const thisMonthEnd = (d: Temporal.PlainDate) => endOf(d, "month");
 
 // Use them
 const date = Temporal.PlainDate.from("2025-11-15");
