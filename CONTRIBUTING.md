@@ -14,7 +14,7 @@ Thank you for your interest in contributing! We welcome contributions from the c
 2.  **Install dependencies:**
 
     ```bash
-    npm install
+    npm ci
     ```
 
 3.  **Start development mode:**
